@@ -1,7 +1,7 @@
 """
 CLI entry point for multi-person group chat evaluation.
 
-Supported systems: memos, mem0, memobase, evermemos, zep, llm
+Supported systems: memos, mem0, mem0_local, memobase, evermemos, zep, llm
 
 Stages:
     add      - Ingest conversation data into memory system
@@ -50,9 +50,10 @@ from eval.src.utils.logger import get_console, print_error
 SUPPORTED_SYSTEMS = {
     "memos": ["MEMOS_API_KEY"],
     "mem0": ["MEM0_API_KEY"],
+    "mem0_local": ["LLM_API_KEY"],  # open-source mem0 in-process; LLM via OpenAI-compatible gateway
     "memobase": ["MEMOBASE_BASE_URL", "MEMOBASE_API_TOKEN"],
     "evermemos": ["EVERMEMOS_BASE_URL"],  # API key optional for local deployment
-    "zep": ["ZEP_API_KEY"],
+    "zep": ["ZEP_API_KEY"],  # not required when --base-url (self-hosted Zep) is provided
     "llm": [],  # LLM system uses LLM_API_KEY (validated separately for answer/evaluate)
 }
 
@@ -106,9 +107,15 @@ def create_adapter(system_name: str, output_dir: Path, base_url: str = None):
             os.environ["MEMOBASE_BASE_URL"] = base_url
         elif system_name == "memos":
             os.environ["MEMOS_BASE_URL"] = base_url
+        elif system_name == "zep":
+            # Self-hosted Zep (Community Edition): point client at local base_url.
+            os.environ["ZEP_BASE_URL"] = base_url
 
-    # Validate environment variables first
-    if not validate_env_vars(system_name):
+    # Validate environment variables first.
+    # Self-hosted Zep via --base-url does not require ZEP_API_KEY.
+    if system_name == "zep" and (base_url or os.environ.get("ZEP_BASE_URL")):
+        pass
+    elif not validate_env_vars(system_name):
         raise ValueError(f"Missing required environment variables for {system_name}")
 
     # LLM system has no system-specific yaml; all config comes from pipeline.yaml
@@ -140,6 +147,9 @@ def create_adapter(system_name: str, output_dir: Path, base_url: str = None):
     elif system_name == "mem0":
         from eval.src.adapters.mem0_adapter import Mem0Adapter
         return Mem0Adapter(config, output_dir)
+    elif system_name == "mem0_local":
+        from eval.src.adapters.mem0_local_adapter import Mem0LocalAdapter
+        return Mem0LocalAdapter(config, output_dir)
     elif system_name == "memobase":
         from eval.src.adapters.memobase_adapter import MemobaseAdapter
         return MemobaseAdapter(config, output_dir)

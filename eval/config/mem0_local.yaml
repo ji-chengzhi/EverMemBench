@@ -1,0 +1,48 @@
+# Local (open-source) Mem0 Configuration
+#
+# Runs open-source mem0 IN-PROCESS via mem0.AsyncMemory (no Docker/service).
+#
+# Backend:
+# - LLM      : OpenAI-compatible gateway (OpenRouter) for fact extraction.
+#              Reuses LLM_API_KEY / LLM_BASE_URL (same as answer/evaluate stages).
+# - Embedder : local HuggingFace SentenceTransformer (offline, no API key).
+# - Vector   : in-process FAISS, persisted under eval/results/mem0_local/.
+#
+# Install (once):
+#   pip install -e ./systems/mem0
+#   pip install faiss-cpu sentence-transformers
+
+name: "mem0_local"
+version: "1.0"
+description: "Open-source mem0 adapter (in-process AsyncMemory)"
+
+# Batch / retry (adapter-level)
+batch_size: 20
+max_retries: 3
+add_interval: 0.0
+
+# Search
+search:
+  top_k: 10
+
+# Open-source mem0 (AsyncMemory.from_config) configuration
+oss:
+  version: "v1.1"
+  llm:
+    provider: "openai"
+    config:
+      model: "qwen/qwen3-235b-a22b-2507"  # via OpenRouter (OpenAI-compatible)
+      openai_base_url: "${LLM_BASE_URL:https://openrouter.ai/api/v1}"
+      api_key: "${LLM_API_KEY}"
+      temperature: 0
+  embedder:
+    provider: "huggingface"
+    config:
+      model: "sentence-transformers/all-MiniLM-L6-v2"  # 384-dim, offline
+  vector_store:
+    provider: "faiss"
+    config:
+      collection_name: "evermem_mem0_local"
+      path: "eval/results/mem0_local/faiss_store"
+      distance_strategy: "cosine"
+      embedding_model_dims: 384

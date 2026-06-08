@@ -2,23 +2,25 @@
 # regardless of which --system is selected.
 
 # Answer generation (answerer.py)
+# Base/answering model — matches the paper's per-row "base model".
 answer:
-  model: "openai/gpt-4.1-mini"
+  model: "meta-llama/llama-4-scout"
   provider:
-    order: ["openai"]
-    allow_fallbacks: false
+    order: []
+    allow_fallbacks: true
   temperature: 0
   max_tokens: 1000
   timeout: 300
-  concurrency: 1
+  concurrency: 5
 
 # LLM judge evaluation (evaluator.py)
+# Fixed judge (kept constant across base models so only the answerer varies).
 evaluate:
-  model: "google/gemini-3-flash-preview"
+  model: "qwen/qwen3-235b-a22b-2507"
   provider:
-    order: ["google-ai-studio"]
-    allow_fallbacks: false
-  concurrency: 20
+    order: []
+    allow_fallbacks: true
+  concurrency: 10
 
 # Search stage (pipeline.py)
 search:

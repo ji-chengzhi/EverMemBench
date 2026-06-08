@@ -78,11 +78,14 @@ def load_groupchat_dataset(
         groups = {}
         
         for group_name, messages_data in groups_data.items():
+            # A group may be null/empty for a given day (no messages in that group).
+            if not messages_data:
+                continue
             messages = []
             for msg_data in messages_data:
                 message = _parse_message(msg_data, group_name, date_str)
                 messages.append(message)
-            
+
             groups[group_name] = messages
         
         day = GroupChatDay(

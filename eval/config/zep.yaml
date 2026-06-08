@@ -13,7 +13,11 @@ version: "1.0"
 description: "Zep adapter for multi-person group chat evaluation (Graph API)"
 
 # API Configuration
-api_key: "${ZEP_API_KEY}"
+# - Zep Cloud: set ZEP_API_KEY (base_url left empty -> defaults to cloud).
+# - Self-hosted Zep Community Edition: set ZEP_BASE_URL (e.g. http://localhost:8000)
+#   via env or --base-url; api_key may then be empty.
+api_key: "${ZEP_API_KEY:}"
+base_url: "${ZEP_BASE_URL:}"
 
 # Batch Configuration
 # Graph API is per-message, batches control async concurrency

@@ -44,5 +44,11 @@ results/
 *.tar
 *.zip
 
-# dataset
+# Dataset
 dataset/
+
+# Systems
+systems/
+
+# Experiments
+exps/

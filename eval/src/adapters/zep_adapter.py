@@ -58,11 +58,21 @@ class ZepAdapter(BaseAdapter):
             )
         
         # API configuration
+        # base_url set => self-hosted Zep (Community Edition); api_key optional.
         api_key = config.get("api_key", "")
-        if not api_key:
-            raise ValueError("Zep API key is required. Set 'api_key' in config or ZEP_API_KEY env var.")
-        
-        self.client = AsyncZep(api_key=api_key)
+        base_url = config.get("base_url", "") or None
+
+        if not api_key and not base_url:
+            raise ValueError(
+                "Zep API key is required for Zep Cloud. Set 'api_key' (ZEP_API_KEY), "
+                "or set 'base_url' (ZEP_BASE_URL / --base-url) for a self-hosted Zep."
+            )
+
+        if base_url:
+            # Self-hosted: point the client at the local server.
+            self.client = AsyncZep(api_key=api_key or "", base_url=base_url)
+        else:
+            self.client = AsyncZep(api_key=api_key)
         
         # Zep graph.add is per-message; batch_size controls concurrent group processing
         self.batch_size = config.get("batch_size", 10)
